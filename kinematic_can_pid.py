@@ -82,7 +82,7 @@ class KinematicCANNode:
         # Monitor hardware de alarmas CL86H (Pin 11 ALM+, Pin 15 PEND+, logica active-low)
         self.cl86h = None
         if enable_cl86h_alarms:
-            self.cl86h = CL86HMonitor(pan_alm_pin=11, pan_pend_pin=15, alm_active_high=False)
+            self.cl86h = CL86HMonitor(pan_alm_pin=11, pan_pend_pin=15, alm_active_high=True)
             self.cl86h.start()
 
     def calibrar_cero_actual(self, timeout_s=1.0):
