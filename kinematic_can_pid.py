@@ -79,10 +79,16 @@ class KinematicCANNode:
         self.encoders = CANEncoderReader(channel=channel, alpha=0.35, deadband_deg=0.08)
         self.encoders.start()
 
-        # Monitor hardware de alarmas CL86H (Pin 11 ALM+, Pin 15 PEND+, logica active-low)
+        # Monitor hardware de alarmas CL86H (Pin 11 ALM+, Pin 15 PEND+, Pin 13 ALM+, Pin 16 PEND+, logica active-low)
         self.cl86h = None
         if enable_cl86h_alarms:
-            self.cl86h = CL86HMonitor(pan_alm_pin=11, pan_pend_pin=15, alm_active_high=True)
+            self.cl86h = CL86HMonitor(
+                pan_alm_pin=11, 
+                pan_pend_pin=15, 
+                tilt_alm_pin = 13, 
+                tilt_pend_pin = 16, 
+                alm_active_high=False,
+            )
             self.cl86h.start()
 
     def calibrar_cero_actual(self, timeout_s=1.0):
@@ -210,7 +216,7 @@ if __name__ == "__main__":
             f"TILT_0={nodo.tilt_zero_deg:.2f} deg"
         )
 
-    print("Probando Encoders + Soft Limits (+/-15 deg) + Alarmas CL86H (Pin 11/15)...")
+    print("Probando Encoders + Soft Limits (+/-15 deg) + Alarmas CL86H (PAN 11/15 | TILT 13/16)...")
     try:
         while True:
             v_pan_cmd = pid_pan.calcular_velocidad(40.0)
@@ -220,12 +226,13 @@ if __name__ == "__main__":
             ang = nodo.obtener_angulos()
             drv = nodo.obtener_estado_drivers()
             pan_out, tilt_out = struct.unpack("<hh", trama.data[:4])
-            pend_txt = "POS" if drv["pan_in_pos"] else "MOV"
+            pend_pan = "POS" if drv["pan_in_pos"] else "MOV"
+            pend_tilt = "POS" if drv["tilt_in_pos"] else "MOV"
 
             print(
                 f"\rPAN:{ang['pan_rel']:+6.2f} (V={pan_out/10.0:+5.1f}) | "
                 f"TILT:{ang['tilt_rel']:+6.2f} (V={tilt_out/10.0:+5.1f}) | "
-                f"PEND:{pend_txt} | EST:{nodo.last_limit_state:<22}",
+                f"PEND(P/T):{pend_pan}/{pend_tilt} | EST:{nodo.last_limit_state:<22}",
                 end="",
                 flush=True,
             )
