@@ -85,8 +85,8 @@ class KinematicCANNode:
             self.cl86h = CL86HMonitor(
                 pan_alm_pin=11, 
                 pan_pend_pin=15, 
-                tilt_alm_pin = 13, 
-                tilt_pend_pin = 16, 
+                tilt_alm_pin=13, 
+                tilt_pend_pin=16, 
                 alm_active_high=False,
             )
             self.cl86h.start()
