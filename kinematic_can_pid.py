@@ -19,19 +19,27 @@ class PIDController:
         self.kd = kd
         self.max_vel = max_vel
         self.integral_limit = integral_limit
-        self.prev_error = 0.0
+        self.prev_error = None
         self.integral = 0.0
         self.prev_time = time.monotonic()
 
     def reset(self):
-        self.prev_error = 0.0
+        self.prev_error = None
         self.integral = 0.0
         self.prev_time = time.monotonic()
 
     def calcular_velocidad(self, error):
         tiempo_actual = time.monotonic()
         dt = tiempo_actual - self.prev_time
-        if dt <= 0.0:
+
+        # Primer ciclo tras crear o reset(): evita el pico derivativo y un dt casi nulo
+        if self.prev_error is None:
+            self.prev_error = error
+            self.prev_time = tiempo_actual
+            salida_velocidad = self.kp * error
+            return max(-self.max_vel, min(self.max_vel, salida_velocidad))
+
+        if dt <= 1e-4:
             dt = 0.01
 
         self.integral += error * dt
@@ -45,7 +53,6 @@ class PIDController:
         self.prev_error = error
         self.prev_time = tiempo_actual
         return salida_velocidad
-
 
 class KinematicCANNode:
     """Gestor SocketCAN (TX 0x141 + RX encoders 0x101/0x103 + Alarmas CL86H)."""
