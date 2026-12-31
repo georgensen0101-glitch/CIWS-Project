@@ -126,8 +126,8 @@ def main():
     cabina = CabinCANReceiver(channel=args.channel, can_id=args.cabin_id, timeout_s=CABIN_TIMEOUT_S)
     cabina.start()
 
-    pid_pan = PIDController(kp=0.5, ki=0.01, kd=0.1, max_vel=800.0)
-    pid_tilt = PIDController(kp=0.5, ki=0.01, kd=0.1, max_vel=800.0)
+    pid_pan = PIDController(kp=0.5, ki=0.01, kd=0.1, max_vel=args.max_vel)
+    pid_tilt = PIDController(kp=0.5, ki=0.01, kd=0.1, max_vel=args.max_vel)
 
     cap, desc_fuente = abrir_fuente_video(args.source)
     print(f"[INIT] Fuente activa: {desc_fuente}")
@@ -180,9 +180,9 @@ def main():
             # 3. Máquina de Estados Táctica (Fly-By-Wire sobre CAN 0x150)
             error_x, error_y = 0.0, 0.0
             vel_pan, vel_tilt = 0.0, 0.0
-            mov_manual = cab.joy_ok and (
-                abs(cab.pan) > MANUAL_DEADBAND or abs(cab.tilt) > MANUAL_DEADBAND
-            )
+            pan_cmd = cab.pan if (cab.joy_ok and abs(cab.pan) > MANUAL_DEADBAND) else 0.0
+            tilt_cmd = cab.tilt if (cab.joy_ok and abs(cab.tilt) > MANUAL_DEADBAND) else 0.0
+            mov_manual = (pan_cmd != 0.0) or (tilt_cmd != 0.0)
 
             if not cab.link_ok:
                 auto_lock_activo = False
@@ -221,8 +221,8 @@ def main():
                 lock_bloqueado_por_override = True
 
                 if mov_manual:
-                    vel_pan = sign_pan * cab.pan * args.max_vel
-                    vel_tilt = sign_tilt * cab.tilt * args.max_vel
+                    vel_pan = sign_pan * pan_cmd * args.max_vel
+                    vel_tilt = sign_tilt * tilt_cmd * args.max_vel
                     trama = nodo_can.enviar_velocidades(vel_pan, vel_tilt, armed=True)
                     estado_txt = "MANUAL (OVERRIDE)" if cab.override else "MANUAL (JOYSTICK)"
                 else:
