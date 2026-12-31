@@ -115,7 +115,12 @@ def main():
     model = YOLO(ENGINE_PATH, task="detect")
 
     print(f"[INIT] Conectando bus cinemático: {args.channel}...")
-    nodo_can = KinematicCANNode(channel=args.channel)
+    nodo_can = KinematicCANNode(channel=args.channel,
+                                pan_limits=(-15.0, 15.0),
+                                tilt_limits=(-15.0, 15.0),
+                                require_encoders=True,
+                                enable_cl86h_alarms=True,
+                               )
 
     print(f"[INIT] Iniciando receptor CAN de cabina en {args.channel} (ID 0x{args.cabin_id:03X})...")
     cabina = CabinCANReceiver(channel=args.channel, can_id=args.cabin_id, timeout_s=CABIN_TIMEOUT_S)
