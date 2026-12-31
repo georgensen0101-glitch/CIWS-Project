@@ -258,9 +258,9 @@ def main():
                         _, _, _, _, cx_obj, cy_obj, conf = objetivo
                         raw_err_x = cx_obj - cx_mira
                         raw_err_y = cy_obj - cy_mira
-                        error_x = 0.0 if abs(raw_err_x) <= BORESIGHT_DEADBAND_PX else float(raw_err_x)
-                        error_y = 0.0 if abs(raw_err_y) <= BORESIGHT_DEADBAND_PX else float(raw_err_y)
-
+                        error_x = 0.0 if abs(raw_err_x) <= BORESIGHT_DEADBAND_PX else math.copysign(abs(raw_err_x) - BORESIGHT_DEADBAND_PX, raw_err_x)
+                        error_y = 0.0 if abs(raw_err_y) <= BORESIGHT_DEADBAND_PX else math.copysign(abs(raw_err_y) - BORESIGHT_DEADBAND_PX, raw_err_y)
+                        
                         vel_pan = sign_pan * pid_pan.calcular_velocidad(error_x)
                         vel_tilt = sign_tilt * pid_tilt.calcular_velocidad(error_y)
                         trama = nodo_can.enviar_velocidades(vel_pan, vel_tilt, armed=True)
